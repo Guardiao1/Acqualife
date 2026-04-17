@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clube Social - Controle de Acesso</title>
+    <style>
+        :root {
+            --primary: #2196F3;
+            --secondary: #00bcd4;
+            --success: #4CAF50;
+            --danger: #f44336;
+            --dark: #333;
+            --light: #f4f7f6;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--light);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--dark);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .container { width: 90%; max-width: 800px; text-align: center; }
+
+        .nav-buttons { margin-bottom: 20px; }
+
+        button { 
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-main { background-color: var(--primary); color: white; }
+        .btn-main:hover { background-color: #1976D2; transform: translateY(-2px); }
+
+        .box { 
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            display: inline-block;
+            min-width: 300px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        input, select { 
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .welcome-img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .msg-sucesso { background-color: #e8f5e9; color: var(--success); border: 1px solid var(--success); }
+        .msg-erro { background-color: #ffebee; color: var(--danger); border: 1px solid var(--danger); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏊 AcquaLife Control</h1>
+    <p>Gestão de Acesso à Piscina</p>
+</header>
+
+<div class="container">
+    <div class="nav-buttons">
+        <button class="btn-main" onclick="mostrarFuncionario()">Portal do Funcionário</button>
+        <button class="btn-main" onclick="mostrarUsuario()">Acesso Usuário</button>
+    </div>
+
+    <div id="area">
+        <img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=500&q=80" alt="Piscina" class="welcome-img">
+        <p>Selecione uma opção acima para começar.</p>
+    </div>
+</div>
+
+<script>
+let cadastro = {
+  "1001": {nome:"João Silva", idade:25, status:"liberado"},
+  "1002": {nome:"Ana Souza", idade:10, status:"liberado"}
+};
+
+function mostrarFuncionario() {
+  document.getElementById("area").innerHTML = `
+    <div class="box">
+      <h3>Restrito: Funcionário</h3>
+      <input type="password" id="senha" placeholder="Digite a senha administrativa">
+      <button class="btn-main" onclick="entrarFuncionario()">Autenticar</button>
+    </div>
+  `;
+}
+
+function entrarFuncionario() {
+  let senha = document.getElementById("senha").value;
+  if (senha !== "1234") {
+    alert("Senha incorreta!");
+    return;
+  }
+
+  document.getElementById("area").innerHTML = `
+    <div class="box">
+      <h3>Gerenciar Membro</h3>
+      <input id="id" placeholder="ID (ex: 1003)">
+      <input id="nome" placeholder="Nome Completo">
+      <input id="idade" type="number" placeholder="Idade">
+      <select id="status">
+        <option value="liberado">Liberado</option>
+        <option value="exame_vencido">Exame Vencido</option>
+        <option value="sem_cadastro">Pendente</option>
+      </select>
+      <button class="btn-main" style="background-color: var(--success)" onclick="cadastrar()">Salvar Cadastro</button>
+    </div>
+  `;
+}
+
+function cadastrar() {
+  let id = document.getElementById("id").value;
+  if(!id) return alert("Insira um ID");
+  
+  cadastro[id] = {
+    nome: document.getElementById("nome").value,
+    idade: parseInt(document.getElementById("idade").value),
+    status: document.getElementById("status").value
+  };
+  alert("Dados gravados com sucesso!");
+  mostrarFuncionario();
+}
+
+function mostrarUsuario() {
+  document.getElementById("area").innerHTML = `
+    <div class="box">
+      <h3>Validar Entrada</h3>
+      <img src="https://images.unsplash.com/photo-1540324155974-7523202daa3f?auto=format&fit=crop&w=400&q=80" class="welcome-img" style="max-width:200px">
+      <input id="idUser" placeholder="Digite seu ID de Membro">
+      <button class="btn-main" onclick="acessar()">Validar Acesso</button>
+      <div id="resultado"></div>
+    </div>
+  `;
+}
+
+function acessar() {
+  let id = document.getElementById("idUser").value;
+  let res = document.getElementById("resultado");
+  res.className = ""; // Limpa classes anteriores
+
+  if (!cadastro[id]) {
+    res.innerHTML = "❌ ID não localizado no sistema.";
+    res.classList.add("msg-erro");
+    return;
+  }
+
+  let pessoa = cadastro[id];
+
+  // Verificação de Status
+  if (pessoa.status === "exame_vencido") {
+    res.innerHTML = `⚠️ Olá ${pessoa.nome}. Seu exame médico está vencido. Procure a secretaria.`;
+    res.classList.add("msg-erro");
+  } 
+  else if (pessoa.status === "sem_cadastro") {
+    res.innerHTML = `❌ ${pessoa.nome}, seu cadastro está incompleto.`;
+    res.classList.add("msg-erro");
+  }
+  // Verificação de Idade
+  else if (pessoa.idade < 12) {
+    let resp = prompt("Menores de 12 anos precisam de acompanhante. Digite o ID do responsável:");
+
+    if (cadastro[resp] && cadastro[resp].idade >= 18) {
+        res.innerHTML = `✅ Seja bem-vindo(a), ${pessoa.nome}! <br> Entrada autorizada com acompanhante. Bom lazer!`;
+        res.classList.add("msg-sucesso");
+    } else {
+        res.innerHTML = "❌ Acesso negado: Responsável não encontrado ou inválido.";
+        res.classList.add("msg-erro");
+    }
+  } 
+  // Sucesso Total
+  else {
+    res.innerHTML = `✅ Seja bem-vindo(a), ${pessoa.nome}! <br> Acesso liberado. Tenha um ótimo lazer!`;
+    res.classList.add("msg-sucesso");
+  }
+}
+</script>
+
+</body>
+</html>
